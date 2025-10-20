@@ -7,23 +7,62 @@ use Illuminate\Http\Request;
 
 class GenreController extends Controller
 {
-    // Menampilkan semua data genre
+    // Tampilkan semua data
     public function index()
     {
-        return response()->json(Genre::all());
+        return response()->json(Genre::all(), 200);
     }
 
-    // Menyimpan data genre baru
+    // Simpan data baru
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
         ]);
 
-        $genre = Genre::create([
-            'name' => $request->name,
+        $genre = Genre::create($validated);
+        return response()->json($genre, 201);
+    }
+
+    // Tampilkan data berdasarkan ID
+    public function show($id)
+    {
+        $genre = Genre::find($id);
+
+        if (!$genre) {
+            return response()->json(['message' => 'Genre tidak ditemukan'], 404);
+        }
+
+        return response()->json($genre, 200);
+    }
+
+    // Update data berdasarkan ID
+    public function update(Request $request, $id)
+    {
+        $genre = Genre::find($id);
+
+        if (!$genre) {
+            return response()->json(['message' => 'Genre tidak ditemukan'], 404);
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
         ]);
 
-        return response()->json($genre, 201);
+        $genre->update($validated);
+        return response()->json(['message' => 'Data berhasil diperbarui', 'data' => $genre], 200);
+    }
+
+    // Hapus data berdasarkan ID
+    public function destroy($id)
+    {
+        $genre = Genre::find($id);
+
+        if (!$genre) {
+            return response()->json(['message' => 'Genre tidak ditemukan'], 404);
+        }
+
+        $genre->delete();
+        return response()->json(['message' => 'Data berhasil dihapus'], 200);
     }
 }

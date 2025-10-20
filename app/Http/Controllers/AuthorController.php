@@ -7,25 +7,64 @@ use Illuminate\Http\Request;
 
 class AuthorController extends Controller
 {
-    // Menampilkan semua data author
+    // Tampilkan semua data
     public function index()
     {
-        return response()->json(Author::all());
+        return response()->json(Author::all(), 200);
     }
 
-    // Menyimpan data author baru
+    // Simpan data baru
     public function store(Request $request)
     {
-        $request->validate([
-            'name'  => 'required|string|max:255',
-            'email' => 'required|email|unique:authors',
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:authors,email',
         ]);
 
-        $author = Author::create([
-            'name'  => $request->name,
-            'email' => $request->email,
-        ]);
-
+        $author = Author::create($validated);
         return response()->json($author, 201);
+    }
+
+    // Tampilkan data berdasarkan ID
+    public function show($id)
+    {
+        $author = Author::find($id);
+
+        if (!$author) {
+            return response()->json(['message' => 'Author tidak ditemukan'], 404);
+        }
+
+        return response()->json($author, 200);
+    }
+
+    // Update data berdasarkan ID
+    public function update(Request $request, $id)
+    {
+        $author = Author::find($id);
+
+        if (!$author) {
+            return response()->json(['message' => 'Author tidak ditemukan'], 404);
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:authors,email,' . $id,
+        ]);
+
+        $author->update($validated);
+        return response()->json(['message' => 'Data berhasil diperbarui', 'data' => $author], 200);
+    }
+
+    // Hapus data berdasarkan ID
+    public function destroy($id)
+    {
+        $author = Author::find($id);
+
+        if (!$author) {
+            return response()->json(['message' => 'Author tidak ditemukan'], 404);
+        }
+
+        $author->delete();
+        return response()->json(['message' => 'Data berhasil dihapus'], 200);
     }
 }
